@@ -9,7 +9,7 @@ export const config = {
   convexConfigured: Boolean(process.env.NEXT_PUBLIC_CONVEX_URL),
   apiUrl: process.env.NEXT_PUBLIC_PYTHON_API_URL || "http://127.0.0.1:8000",
   appName: "RxRevive",
-  tagline: "Two NLP engines, one problem, honestly compared.",
+  tagline: "One resume, one job description, an honestly explained match.",
 };
 
 export type Config = typeof config;

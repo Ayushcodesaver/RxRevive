@@ -1,4 +1,4 @@
-"""Skill taxonomy endpoint: the full list both engines share."""
+"""Skill taxonomy endpoint: the full list the matcher uses."""
 
 from fastapi import APIRouter
 

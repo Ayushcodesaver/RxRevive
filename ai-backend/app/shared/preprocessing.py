@@ -1,7 +1,7 @@
-"""Text preprocessing shared by both NLP pipelines.
+"""Text preprocessing for the NLP pipeline.
 
-Uses a built-in stop word list (no external downloads needed), so the two
-engines always see identically prepared text.
+Uses a built-in stop word list (no external downloads needed), so documents
+are always prepared the same way.
 """
 
 import re

@@ -58,8 +58,7 @@ def generate_pdf_bytes(analysis_id: str, model_key: str, job_title: str | None, 
     rows = [
         ["Report ID", analysis_id],
         ["Generated", now.strftime("%d %b %Y, %H:%M UTC")],
-        ["Model", {"traditional": "Traditional NLP (TF-IDF)", "transformer": "Transformer NLP (SBERT)",
-                   "compare": "Comparison (both engines)"}.get(model_key, model_key)],
+        ["Model", {"traditional": "Traditional NLP (TF-IDF)"}.get(model_key, model_key)],
         ["Job title", job_title or "-"],
         ["Company", company or "-"],
         ["Resume file", resume_filename or "Pasted text"],
@@ -76,24 +75,14 @@ def generate_pdf_bytes(analysis_id: str, model_key: str, job_title: str | None, 
     story.append(table)
 
     traditional = payload.get("traditional") or {}
-    transformer = payload.get("transformer") or {}
 
     story.append(Paragraph("Match Summary", st["h2"]))
     score_rows = [["Metric", "Value"]]
     if traditional:
         score_rows.append(["Traditional NLP (TF-IDF) score", f"{traditional['match_percentage']:.0f}%"])
-    if transformer:
-        score_rows.append(["Transformer NLP (SBERT) score", f"{transformer['match_percentage']:.0f}%"])
-    if traditional and transformer:
-        score_rows.append(["Difference (Transformer minus Traditional)",
-                           f"{transformer['match_percentage'] - traditional['match_percentage']:+.0f} pts"])
-    primary = transformer or traditional
-    if primary:
-        score_rows.append(["Matched skills", str(len(primary.get("matched_skills", [])))])
-        score_rows.append(["Missing skills", str(len(primary.get("missing_skills", [])))])
-        for res in (traditional, transformer):
-            if res:
-                score_rows.append([res["cosine_label"], f"{res['cosine_percentage']}%"])
+        score_rows.append(["Matched skills", str(len(traditional.get("matched_skills", [])))])
+        score_rows.append(["Missing skills", str(len(traditional.get("missing_skills", [])))])
+        score_rows.append([traditional["cosine_label"], f"{traditional['cosine_percentage']}%"])
 
     t = Table(score_rows, colWidths=[95 * mm, 60 * mm])
     t.setStyle(TableStyle([
@@ -108,34 +97,31 @@ def generate_pdf_bytes(analysis_id: str, model_key: str, job_title: str | None, 
     ]))
     story.append(t)
 
-    if primary:
-        story.append(Paragraph(f"Suitability: {primary.get('suitability', {}).get('label', '-')}", st["h2"]))
+    if traditional:
+        story.append(Paragraph(f"Suitability: {traditional.get('suitability', {}).get('label', '-')}", st["h2"]))
 
     story.append(Paragraph("Matched Skills", st["h2"]))
-    matched = primary.get("matched_skills", []) if primary else []
+    matched = traditional.get("matched_skills", [])
     story.append(Paragraph(", ".join(matched) if matched else "(none identified)", st["body"]))
 
     story.append(Paragraph("Missing Skills", st["h2"]))
-    missing = primary.get("missing_skills", []) if primary else []
+    missing = traditional.get("missing_skills", [])
     story.append(Paragraph(", ".join(missing) if missing else "(none: the resume covers every identified JD skill)", st["body"]))
 
-    for key, label in (("traditional", "Traditional NLP"), ("transformer", "Transformer NLP")):
-        res = payload.get(key)
-        if not res:
-            continue
-        story.append(Paragraph(f"{label}: Strengths", st["h2"]))
-        story.extend(_bullets(res.get("strengths", []), st["item"]))
-        story.append(Paragraph(f"{label}: Improvement Recommendations", st["h2"]))
-        story.extend(_bullets(res.get("recommendations", []), st["item"]))
-        story.append(Paragraph(f"{label}: Technical Notes", st["h2"]))
-        story.extend(_bullets(res.get("details", []), st["item"]))
+    if traditional:
+        story.append(Paragraph("Traditional NLP: Strengths", st["h2"]))
+        story.extend(_bullets(traditional.get("strengths", []), st["item"]))
+        story.append(Paragraph("Traditional NLP: Improvement Recommendations", st["h2"]))
+        story.extend(_bullets(traditional.get("recommendations", []), st["item"]))
+        story.append(Paragraph("Traditional NLP: Technical Notes", st["h2"]))
+        story.extend(_bullets(traditional.get("details", []), st["item"]))
 
     story.append(Spacer(1, 10))
     story.append(HRFlowable(width="100%", thickness=0.8, color=RULE))
     story.append(Paragraph("Disclaimer", st["h2"]))
     story.append(Paragraph(
         "This report is generated automatically for educational purposes. Matching scores measure "
-        "textual/semantic and skill overlap only; they are suggestions, not probabilities of employment "
+        "textual and skill overlap only; they are suggestions, not probabilities of employment "
         "and not objective hiring decisions.",
         st["small"],
     ))

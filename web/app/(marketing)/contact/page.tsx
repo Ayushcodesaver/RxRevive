@@ -40,7 +40,7 @@ export default function ContactPage() {
           <div className="contact-grid" style={{ display: "grid", gridTemplateColumns: "2fr 3fr", gap: "var(--gap-columns)", alignItems: "start" }}>
             <div className="well contact-info" style={{ display: "grid", gap: "var(--space-md)" }}>
               <h3 className="card-title"><Sparkles size={20} aria-hidden="true" /> About RxRevive</h3>
-              <p>An academic final-year project: one matching problem, two engines run on identical inputs.</p>
+              <p>An academic final-year project: one matching problem, one transparent NLP pipeline.</p>
               <h3 className="card-title"><User size={20} aria-hidden="true" /> The team</h3>
               <p><strong>Team RxRevive</strong> covers NLP research, backend engineering, frontend and UX, and documentation roles.</p>
               <h3 className="card-title"><Target size={20} aria-hidden="true" /> Project purpose</h3>

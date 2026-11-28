@@ -1,6 +1,6 @@
 /** Confusion matrix and metric block for an evaluation result.
  *
- * The payload nests per-engine: { engine_name, results: { similarity: {metrics}, final: {metrics} } }.
+ * The payload nests per scoring variant: { engine_name, results: { similarity: {metrics}, final: {metrics} } }.
  * Both scoring variants render: raw similarity (baseline) and the hybrid final score.
  */
 

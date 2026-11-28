@@ -38,16 +38,6 @@ def test_analyze_rejects_short_input(client):
     assert response.status_code == 422
 
 
-def test_analyze_compare(client, sample_texts):
-    response = client.post("/api/v1/analyze/compare", json={
-        "resume_text": sample_texts["resume"], "job_description": sample_texts["jd"],
-    })
-    assert response.status_code == 200
-    data = response.json()["data"]
-    assert data["traditional"] and data["transformer"]
-    assert data["difference_points"] is not None
-
-
 def test_resume_extract_txt(client):
     content = ("Priya Sharma\nData scientist with five years of experience in machine "
                "learning and natural language processing pipelines.\n")
@@ -92,7 +82,7 @@ def test_evaluation_run_tfidf(client):
         rows.append(f"python machine learning engineer {i} with scikit-learn pandas numpy tensorflow docker aws experience,data scientist position requiring python machine learning scikit-learn pandas docker and aws deployment {i},Good Fit")
     for i in range(5):
         rows.append(f"photographer building a branding illustration portfolio with photoshop figma typography {i},nurse practitioner position in the cardiac ward with patient care and scheduling duties {i},No Fit")
-    response = client.post("/api/v1/evaluation/run", json={"dataset_content": "\n".join(rows), "engines": ["traditional"]})
+    response = client.post("/api/v1/evaluation/run", json={"dataset_content": "\n".join(rows)})
     assert response.status_code == 200
     data = response.json()["data"]
     assert data["results"]["traditional"]["results"]["similarity"]["metrics"]["accuracy"] >= 0.5

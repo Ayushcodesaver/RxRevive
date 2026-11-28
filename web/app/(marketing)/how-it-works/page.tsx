@@ -11,7 +11,7 @@ const STEPS = [
   { icon: FileText, title: "Enter Job Description", text: "Paste the posting; short inputs are rejected." },
   { icon: Cog, title: "Preprocess Text", text: "Symbols filtered, tokens kept, stop words removed." },
   { icon: Target, title: "Extract Skills", text: "Word-boundary matching over the JD set." },
-  { icon: Brain, title: "Run the NLP Model", text: "TF-IDF vectors, or MiniLM embeddings, or both." },
+  { icon: Brain, title: "Run the NLP Model", text: "Build TF-IDF vectors, take the cosine." },
   { icon: Gauge, title: "Calculate Matching Score", text: "0.6 × similarity + 0.4 × coverage." },
   { icon: Layers, title: "Compare Requirements", text: "Experience, education, strengths and gaps." },
   { icon: ChartColumn, title: "Generate Results", text: "Rings and bars from your real analysis." },
@@ -23,7 +23,7 @@ export default function HowItWorksPage() {
     <>
       <PageHeader
         title="How It Works"
-        subtitle="The complete ten-step pipeline from upload to downloadable report, the same flow for both engines."
+        subtitle="The complete ten-step pipeline from upload to downloadable report, the same flow every time."
       />
       <section className="section">
         <div className="container">

@@ -9,7 +9,7 @@ export default function ArchitecturePage() {
     <>
       <PageHeader
         title="Project Architecture"
-        subtitle="From user interface to database and PDF reports: the complete flow, with the NLP layer branching into both engines."
+        subtitle="From user interface to database and PDF reports: the complete flow, with the NLP layer at its core."
       />
       <section className="section">
         <div className="container">
@@ -25,17 +25,10 @@ export default function ArchitecturePage() {
           </ol>
           <div className="arch-branch-rows">
             <div className="branch-row">
-              <span className="tag-out">Branch A</span>
+              <span className="tag-out">Engine</span>
               <div>
                 <strong>Traditional NLP</strong>
                 <span>TF-IDF vectors, cosine similarity. Fast, deterministic, explainable.</span>
-              </div>
-            </div>
-            <div className="branch-row">
-              <span className="tag-in">Branch B</span>
-              <div>
-                <strong>Transformer NLP</strong>
-                <span>Sentence-BERT embeddings, semantic cosine. Contextual, paraphrase-aware.</span>
               </div>
             </div>
           </div>
@@ -51,7 +44,7 @@ export default function ArchitecturePage() {
             <li><strong>Next.js (web/)</strong><span>The Ink interface, pages and forms. Holds no secrets in the browser.</span></li>
             <li><strong>Clerk</strong><span>Authentication, sessions, profile. Issues the tokens FastAPI verifies.</span></li>
             <li><strong>Convex (convex/)</strong><span>Users, analyses, reports, datasets, evaluations, experiments. Every query checks ownership.</span></li>
-            <li><strong>FastAPI (ai-backend/)</strong><span>All NLP: extraction, TF-IDF, Sentence-BERT, evaluation, ReportLab PDFs.</span></li>
+            <li><strong>FastAPI (ai-backend/)</strong><span>All NLP: extraction, TF-IDF, evaluation, ReportLab PDFs.</span></li>
           </ul>
         </div>
       </section>
@@ -59,13 +52,13 @@ export default function ArchitecturePage() {
         <div className="container">
           <div className="section-head">
             <h2>Codebase structure</h2>
-            <p>Routes are thin, engines are swappable, shared logic lives once.</p>
+            <p>Routes are thin, the engine is isolated, shared logic lives once.</p>
           </div>
           <div className="arch-readout">
             <ul className="arch-facts">
               <li><strong>web/</strong><span>Next.js App Router, TypeScript</span></li>
               <li><strong>convex/</strong><span>Schema and functions</span></li>
-              <li><strong>ai-backend/</strong><span>FastAPI, both engines</span></li>
+              <li><strong>ai-backend/</strong><span>FastAPI, the TF-IDF engine</span></li>
               <li><strong>datasets/</strong><span>Labelled CSVs for evaluation</span></li>
               <li><strong>generated_reports/</strong><span>Generated PDFs</span></li>
             </ul>
@@ -79,8 +72,7 @@ export default function ArchitecturePage() {
 ├── ai-backend/             (FastAPI service)
 │   ├── app/api/            (routers)
 │   ├── app/shared/         (extraction, taxonomy)
-│   ├── app/traditional_nlp/ (Branch A)
-│   ├── app/transformer_nlp/ (Branch B)
+│   ├── app/traditional_nlp/ (TF-IDF engine)
 │   ├── app/evaluation/     (metrics, thresholds)
 │   └── tests/              (pytest suite)
 └── datasets/               (labelled CSVs)`}</pre>
@@ -92,7 +84,7 @@ export default function ArchitecturePage() {
         <div className="container">
           <div>
             <h2>Trace one analysis yourself.</h2>
-            <p>Follow a resume from upload to PDF report, engine by engine.</p>
+            <p>Follow a resume from upload to PDF report, step by step.</p>
             <div className="hero-actions">
               <Link className="btn paper" href="/resume-analysis">Run an analysis</Link>
               <Link className="btn quiet" href="/how-it-works">The ten steps</Link>
@@ -100,8 +92,8 @@ export default function ArchitecturePage() {
           </div>
           <dl className="engine-facts">
             <div><dt>Input</dt><dd>One resume, one job description</dd></div>
-            <div><dt>Path</dt><dd>Both engines, same weights</dd></div>
-            <div><dt>Output</dt><dd>Two scores, a match list, a PDF</dd></div>
+            <div><dt>Path</dt><dd>One pipeline, every weight shown</dd></div>
+            <div><dt>Output</dt><dd>One score, a match list, a PDF</dd></div>
           </dl>
         </div>
       </section>

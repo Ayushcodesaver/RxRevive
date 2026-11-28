@@ -1,11 +1,10 @@
-# Render Blueprint for the RxRevive AI service (FastAPI + PyTorch + SBERT).
+# Render Blueprint for the RxRevive AI service (FastAPI + scikit-learn).
 #
 # One-click deploy: push this repo to GitHub, then on dashboard.render.com
 # choose "New" -> "Blueprint" -> select this repository -> Apply.
 #
-# Note: the free plan has 512 MB RAM — the Sentence-BERT model wants more.
-# If the service OOMs on model load, switch the plan to starter (2 GB) or
-# point MODEL_DEVICE at a smaller quantised model.
+# Note: the free plan (512 MB RAM) is sufficient — the engine is TF-IDF from
+# scikit-learn, with no model weights to download or hold.
 
 services:
   - type: web
@@ -22,9 +21,5 @@ services:
         sync: false          # set in the dashboard: same value as Vercel's PYTHON_API_SECRET
       - key: CLERK_JWT_ISSUER_DOMAIN
         sync: false          # e.g. https://expert-hedgehog-4129.clerk.accounts.dev
-      - key: MODEL_NAME
-        value: sentence-transformers/all-MiniLM-L6-v2
-      - key: MODEL_DEVICE
-        value: cpu
       - key: GENERATED_REPORTS_DIR
         value: /tmp/generated_reports   # ephemeral on free plans; object storage for production

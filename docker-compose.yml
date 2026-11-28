@@ -10,7 +10,6 @@ services:
       - PYTHON_API_SECRET=${PYTHON_API_SECRET:-}
       - CLERK_JWT_ISSUER_DOMAIN=${CLERK_JWT_ISSUER_DOMAIN:-}
       - REDIS_URL=${REDIS_URL:-}
-      - MODEL_DEVICE=${MODEL_DEVICE:-auto}
     volumes:
       - generated_reports:/srv/generated_reports
       - ./datasets:/srv/datasets

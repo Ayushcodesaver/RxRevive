@@ -1,7 +1,5 @@
 """Pydantic schemas for dataset upload, validation and evaluation."""
 
-from typing import Literal
-
 from pydantic import BaseModel, Field
 
 
@@ -26,7 +24,6 @@ class DatasetValidateResponse(BaseModel):
 class EvaluationRunRequest(BaseModel):
     dataset_content: str = Field(description="Raw CSV content")
     column_map: dict[str, str] | None = None
-    engines: list[Literal["traditional", "transformer"]] = ["traditional", "transformer"]
     split_ratio: float = Field(default=0.7, ge=0.5, le=0.9)
     seed: int = 42
     class_order: list[str] | None = None

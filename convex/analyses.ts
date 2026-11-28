@@ -7,11 +7,10 @@ import { mutation, query } from "./_generated/server";
 export const create = mutation({
   args: {
     clerkUserId: v.string(),
-    engine: v.union(v.literal("traditional"), v.literal("transformer"), v.literal("compare")),
+    engine: v.literal("traditional"),
     jobTitle: v.optional(v.string()),
     company: v.optional(v.string()),
     traditionalScore: v.optional(v.number()),
-    transformerScore: v.optional(v.number()),
     similarity: v.number(),
     skillCoverage: v.number(),
     matchedSkills: v.array(v.string()),
@@ -28,7 +27,6 @@ export const create = mutation({
       jobTitle: args.jobTitle,
       company: args.company,
       traditionalScore: args.traditionalScore ?? null,
-      transformerScore: args.transformerScore ?? null,
       similarity: args.similarity,
       skillCoverage: args.skillCoverage,
       matchedSkills: args.matchedSkills,
@@ -97,13 +95,11 @@ export const statsForUser = query({
       .query("analyses")
       .withIndex("by_user", (q) => q.eq("clerkUserId", args.clerkUserId))
       .collect();
-    const scored = rows.filter((r) => r.traditionalScore != null || r.transformerScore != null);
-    const scores = scored.flatMap((r) => [r.traditionalScore, r.transformerScore].filter((s) => s != null) as number[]);
+    const scored = rows.filter((r) => r.traditionalScore != null);
+    const scores = scored.map((r) => r.traditionalScore as number);
     return {
       total: rows.length,
-      comparisons: rows.filter((r) => r.engine === "compare").length,
       traditionalRuns: rows.filter((r) => r.traditionalScore != null).length,
-      transformerRuns: rows.filter((r) => r.transformerScore != null).length,
       averageScore: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null,
       highestScore: scores.length ? Math.max(...scores) : null,
       recent: rows.slice(0, 10),

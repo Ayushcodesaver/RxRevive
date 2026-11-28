@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, FileText, Gauge, Scale, Sparkles, Target, Upload, X } from "lucide-react";
+import { Check, FileText, Gauge, Sparkles, Target, Upload, X } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata: Metadata = { title: "Features" };
@@ -45,7 +45,7 @@ export default function FeaturesPage() {
           <h2>Experience them live</h2>
           <div className="hero-actions" style={{ marginTop: "var(--space-lg)" }}>
             <Link className="btn" href="/resume-analysis">Analyze a Resume</Link>
-            <Link className="btn quiet" href="/model-comparison"><Scale size={18} aria-hidden="true" /> Compare Models</Link>
+            <Link className="btn quiet" href="/traditional-nlp">How the engine works</Link>
           </div>
         </div>
       </section>

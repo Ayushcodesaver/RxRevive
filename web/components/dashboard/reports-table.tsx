@@ -5,15 +5,14 @@
 
 import { useState } from "react";
 import { Download, Eye, Trash2 } from "lucide-react";
+import { scoreClass } from "@/lib/api/client";
 
 interface AnalysisRow {
   _id: string;
   createdAt: number;
   jobTitle?: string;
   company?: string;
-  engine: string;
   traditionalScore?: number | null;
-  transformerScore?: number | null;
   matchedSkills: string[];
   missingSkills: string[];
   results: Record<string, unknown>;
@@ -38,7 +37,7 @@ export function ReportsTable({ analyses }: { analyses: AnalysisRow[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           analysis_id: row._id,
-          model_key: row.engine,
+          model_key: "traditional",
           job_title: row.jobTitle,
           company: row.company,
           payload: row.results,
@@ -85,7 +84,7 @@ export function ReportsTable({ analyses }: { analyses: AnalysisRow[] }) {
         <div className="table-wrap">
           <table className="data-table">
             <thead>
-              <tr><th>Timestamp</th><th>Job</th><th>Model</th><th>Traditional</th><th>Transformer</th><th>Skills</th><th>Actions</th></tr>
+              <tr><th>Timestamp</th><th>Job</th><th>Score</th><th>Skills</th><th>Actions</th></tr>
             </thead>
             <tbody>
               {filtered.map((row) => (
@@ -95,9 +94,9 @@ export function ReportsTable({ analyses }: { analyses: AnalysisRow[] }) {
                     {row.jobTitle || "-"}
                     {row.company ? <><br /><span className="muted small">{row.company}</span></> : null}
                   </td>
-                  <td>{row.engine}</td>
-                  <td>{row.traditionalScore != null ? <span className="score-chip mid">{Math.round(row.traditionalScore)}%</span> : "-"}</td>
-                  <td>{row.transformerScore != null ? <span className="score-chip high">{Math.round(row.transformerScore)}%</span> : "-"}</td>
+                  <td>
+                    <span className={`score-chip ${scoreClass(row.traditionalScore)}`}>{row.traditionalScore != null ? `${Math.round(row.traditionalScore)}%` : "-"}</span>
+                  </td>
                   <td>
                     <span className="chip matched">{row.matchedSkills.length}</span>{" "}
                     <span className="chip missing">{row.missingSkills.length}</span>

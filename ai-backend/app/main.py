@@ -1,7 +1,7 @@
 """RxRevive AI backend: FastAPI application factory.
 
-The Python service owns ALL NLP computation (text extraction, TF-IDF,
-Sentence-BERT inference, dataset evaluation, PDF reports). Application data
+The Python service owns ALL NLP computation (text extraction, TF-IDF
+matching, dataset evaluation, PDF reports). Application data
 and workflow state live in Convex; authentication lives in Clerk. This service
 never stores users or passwords.
 """
@@ -26,8 +26,8 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=settings.app_version,
         description=(
-            "RxRevive AI service: TF-IDF and Sentence-BERT resume matching, "
-            "labelled dataset evaluation and PDF report generation."
+            "RxRevive AI service: TF-IDF resume matching, labelled dataset "
+            "evaluation and PDF report generation."
         ),
     )
 

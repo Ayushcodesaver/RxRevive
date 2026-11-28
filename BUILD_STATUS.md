@@ -1,8 +1,11 @@
 # RxRevive Build Status
 
 **Architecture**: Next.js 16 (web/) + Clerk + Convex (convex/) + Python FastAPI (ai-backend/)
+**Engine**: Traditional NLP only — TF-IDF + cosine similarity over a 151-skill taxonomy. The
+Sentence-BERT/Transformer engine and the "compare both" mode were removed from the codebase
+(package, endpoints, pages, schema fields); the full history remains in git if ever needed.
 **Design**: the Hallmark Ink system is preserved verbatim (white paper, hueless black, Epilogue, hairlines, one teal that means in). Tokens live in `web/app/globals.css` and `design.md`.
-**Legacy Flask app**: removed (templates, Flask backend, `run.py`, SQLite db). All engine logic lives in `ai-backend/` and is covered by the pytest suite; the full history remains in git if ever needed.
+**Legacy Flask app**: removed (templates, Flask backend, `run.py`, SQLite db). All engine logic lives in `ai-backend/` and is covered by the pytest suite.
 
 ---
 
@@ -13,39 +16,37 @@
 |---|---|---|
 | Text extraction (PDF/DOCX/TXT) | ✅ complete | PyMuPDF with pypdf fallback; content sniffing; in-memory only |
 | Preprocessing + stop words | ✅ complete | Built-in list; C++/C#/.NET preserved |
-| Skill taxonomy (150+ skills, 10 categories) | ✅ complete | Word-boundary matching + synonym mapping, shared by both engines |
-| TF-IDF engine (Branch A) | ✅ complete | sklearn TfidfVectorizer, cosine, explainable details |
-| Sentence-BERT engine (Branch B) | ✅ complete | Real all-MiniLM-L6-v2 inference, 384-dim, chunked long documents |
-| Comparison engine | ✅ complete | Identical inputs, difference score |
+| Skill taxonomy (151 skills, 8 categories) | ✅ complete | Word-boundary matching + synonym mapping |
+| TF-IDF engine | ✅ complete | sklearn TfidfVectorizer (unigrams+bigrams), cosine, explainable details |
 | Experience/education alignment | ✅ complete | Ported from the Flask implementation |
 | Dataset loader + cleaner | ✅ complete | Column mapping, duplicates, missing values, honest reports |
-| Labelled evaluation + metrics | ✅ complete, UPGRADED | Two scoring variants per engine (raw similarity baseline + hybrid final score), stratified splits, leakage dedupe, thresholds calibrated on the TRAIN split only, confusion matrix, ROC-AUC (binary), per-class report |
-| ReportLab PDF reports | ✅ complete |
-| Gemini resume assist (AI-drafted summary + bullets) | ✅ complete, LIVE-VERIFIED | REST via httpx with header auth, JSON mode, model fallback chain (3.8-flash → 3-flash-preview → flash-latest), exponential backoff, 90 s per attempt with diagnostic logging; UI labelled AI-drafted with verify-first cautions | Bytes-based renderer, stored locally, traversal-safe download |
+| Labelled evaluation + metrics | ✅ complete | Two scoring variants (raw similarity baseline + hybrid final score), stratified splits, leakage dedupe, thresholds calibrated on the TRAIN split only, confusion matrix, ROC-AUC (binary), per-class report |
+| ReportLab PDF reports | ✅ complete | Bytes-based renderer, stored locally, traversal-safe download |
+| Gemini resume assist (AI-drafted summary + bullets) | ✅ complete, LIVE-VERIFIED | REST via httpx with header auth, JSON mode, model fallback chain, exponential backoff, 90 s per attempt with diagnostic logging; UI labelled AI-drafted with verify-first cautions |
 | Clerk JWT verification | ✅ implemented | JWKS fetch + signature/issuer/audience/expiry checks (activates with `CLERK_JWT_ISSUER_DOMAIN`) |
 | Service-secret channel | ✅ implemented | `X-API-Secret` + `X-User-Id` from the Next.js server routes |
 | Celery/Redis background tasks | ✅ implemented | Optional; queues evaluation runs when `REDIS_URL` is set, inline otherwise |
 | Structured JSON envelope + request ids + logging | ✅ complete | Never logs resume bodies or secrets |
-| Pytest suite | ✅ 42 tests passing | Includes real SBERT inference and an end-to-end TF-IDF evaluation |
+| Pytest suite | ✅ 36 tests (35 passed, 1 skipped) | The skip is the Gemini test without `GEMINI_API_KEY`; includes an end-to-end TF-IDF evaluation |
 
-### Next.js frontend (web/) — BUILDING, ALL 20 ROUTES SERVE
+### Next.js frontend (web/) — BUILDING, ALL 19 ROUTES SERVE
 | Module | Status | Notes |
 |---|---|---|
 | Ink design system migration | ✅ complete | Tokens + components ported to `globals.css`; Epilogue + IBM Plex Mono self-hosted via next/font |
 | Chrome (edge-aligned nav, dropdowns, mobile panel, mast footer) | ✅ complete | Dropdown/mobile behaviour via React state |
-| Marketing pages (10) | ✅ complete | Home (Poster hero, switcher, match list), About, Features, How It Works, Traditional NLP, Transformer NLP, Research, Architecture, Contact, Model Comparison |
+| Marketing pages (8) | ✅ complete | Home (Poster hero, score explained, match list), About, Features, How It Works, Traditional NLP, Research, Architecture, Contact |
 | Auth pages (2) | ✅ complete | Clerk `<SignIn>/<SignUp>` when configured; Ink setup cards otherwise |
 | Analyzer (client) | ✅ complete | react-hook-form + zod, dropzone → extraction, live results, honest errors |
-| Dashboard pages (10) | ✅ complete | dashboard, resume-analysis, analysis-results/[id], reports, datasets, evaluation, experiments, model-comparison, profile, settings |
-| Next API routes | ✅ complete | analyze/[engine], resumes/extract, contact, datasets/validate, evaluation/run, reports/generate+download, analyses/remove — the Python secret never reaches the browser |
+| Dashboard pages (9) | ✅ complete | dashboard, resume-analysis, analysis-results/[id], reports, datasets, evaluation, experiments, profile, settings |
+| Next API routes | ✅ complete | analyze/traditional, resumes/extract, contact, assist, datasets/validate, evaluation/run, reports/generate+download, analyses/remove — the Python secret never reaches the browser |
 | Convex persistence | ✅ implemented | analyses, datasets, evaluations, contacts (server-side writes, ownership in every function) |
 | Clerk session wiring | ✅ implemented | Providers gated on keys; middleware protects dashboard routes when configured |
-| Vitest suite | ✅ 7 tests passing | score bands, labels, config flags, zod schemas |
+| Vitest suite | ✅ 5 tests passing | score bands, config flags, zod schemas |
 
 ### Convex (convex/)
 | Module | Status |
 |---|---|
-| schema.ts (7 tables, indexes) | ✅ written |
+| schema.ts (7 tables, indexes; `analyses.engine` is `traditional` only) | ✅ written |
 | users.ts (sync on first sign-in; first user becomes admin) | ✅ written |
 | analyses.ts (create/list/get/remove/stats — ownership-checked) | ✅ written |
 | datasets.ts, evaluations.ts, experiments.ts, contacts.ts | ✅ written |
@@ -54,10 +55,11 @@
 ### Deployment
 | Item | Status |
 |---|---|
-| ai-backend Dockerfile (with model pre-download) | ✅ written |
+| ai-backend Dockerfile (no model weights to download) | ✅ written |
 | web Dockerfile (standalone output) | ✅ written |
 | docker-compose.yml (backend + web, optional redis profile) | ✅ written |
 | .env.example (all keys, no values) | ✅ written |
+| render.yaml (free plan is sufficient — no ML model to host) | ✅ written |
 
 ---
 
@@ -66,7 +68,7 @@
 | Integration | State | Remaining step |
 |---|---|---|
 | **Clerk** | ✅ CONFIGURED — dev keys in `web/.env.local`, issuer domain in `ai-backend/.env`; verified: `/dashboard` redirects guests to the Clerk sign-in | Production keys before a real deploy (`sk_test_` → `sk_live_`) |
-| **Convex** | ✅ LIVE — deployment `polite-caiman-100` has the schema and all functions pushed (verified: a contact message persisted through the Next API route) | Nothing; future function changes just need another `npx convex dev` |
+| **Convex** | ✅ LIVE — deployment `polite-caiman-100` has the schema and all functions pushed (verified: a contact message persisted through the Next API route) | Re-run `npx convex dev` once after the schema change (single-engine `analyses`) |
 | **Object storage** | ❌ not configured | Fill the `OBJECT_STORAGE_*` variables; reports currently persist to `generated_reports/` |
 | **Redis** | ❌ not configured (evaluations run inline) | Set `REDIS_URL` and run `celery -A app.tasks.celery_app worker` |
 
@@ -78,16 +80,25 @@ Every unconfigured integration renders an explicit setup state in the UI — not
 ## Test results (executed, not claimed)
 
 ```
-ai-backend:  42 passed (pytest, incl. real Sentence-BERT inference)
-web:          7 passed (vitest: score bands, labels, config flags, zod schemas)
-live chain:   POST web:3000/api/analyze/compare -> FastAPI -> TF-IDF 37% / SBERT 52% (real inference)
-routes:       20/20 serve 200 (/, 9 marketing, 2 auth, 8 dashboard), 404 for unknown
+ai-backend:  36 tests: 35 passed, 1 skipped (pytest; the skip needs GEMINI_API_KEY)
+web:          5 passed (vitest: score bands, config flags, zod schemas)
+tsc:          clean (npx tsc --noEmit after a fresh next build)
+next build:   production build succeeds; 19 app routes + 9 API routes compile
+routes:       12 routes serve 200, 7 dashboard routes 307-redirect guests to Clerk sign-in;
+              /transformer-nlp, /model-comparison and the old dynamic analyze route correctly 404
+live chain:   POST web:3000/api/analyze/traditional -> FastAPI -> TF-IDF 43%
+              (real computation: 0.6 x 23.5 similarity + 0.4 x 71.4 skill coverage)
+report chain: guest via Next -> honest 401 "Sign in to generate reports.";
+              via FastAPI (auth disabled dev mode) -> real PDF downloaded (%PDF-)
+evaluation:   POST /api/evaluation/run on a 10-row CSV -> traditional only,
+              similarity + final variants, confusion matrix returned
+extract:      POST /api/resumes/extract (txt) -> 745 chars extracted
 ```
 
 ## Known limitations
 
 - Guest analyses are sessionless: without Clerk/Convex nothing is persisted (reported in the response metadata as `persisted: false`).
-- The Convex `_generated` directory is a build shim until the first `npx convex dev`.
+- The Convex `_generated` directory is a build shim until the next `npx convex dev` (needed after the single-engine schema change).
 - Contact messages require Convex; until then the route answers 503 with setup instructions.
 - Admin dashboard (role-gated) is modelled in the schema (`users.role`) but no admin UI pages exist yet.
 - Playwright browser E2E is not executed in this environment (no browser harness in CI); the end-to-end happy path was verified with live HTTP calls instead.
@@ -98,7 +109,7 @@ routes:       20/20 serve 200 (/, 9 marketing, 2 auth, 8 dashboard), 404 for unk
 # 1. Python AI service
 cd ai-backend
 pip install -r requirements.txt
-python -m pytest tests/          # 42 tests
+python -m pytest tests/          # 36 tests
 uvicorn app.main:app --port 8000 # http://127.0.0.1:8000/docs
 
 # 2. Web app
@@ -144,11 +155,11 @@ npx.cmd vercel env add PYTHON_API_SECRET production
 npx.cmd vercel --prod
 ```
 
-### AI service (Render — the ML model needs a long-running host, not serverless)
+### AI service (Render)
 
 1. On dashboard.render.com: **New → Blueprint** → select this repository → **Apply**.
-   Render reads `render.yaml`, builds `ai-backend/Dockerfile` (model weights
-   pre-download during the image build) and starts the service.
+   Render reads `render.yaml` and builds `ai-backend/Dockerfile` (no model weights
+   to download — the image is small and starts fast).
 2. Set the two `sync: false` env vars in the Render dashboard:
    `PYTHON_API_SECRET` (same value as Vercel) and `CLERK_JWT_ISSUER_DOMAIN`.
 3. Copy the service URL (e.g. `https://rxrevive-ai.onrender.com`) into the
@@ -162,55 +173,43 @@ production keys (`pk_live_`/`sk_live_`) in Vercel + the issuer domain in Render.
 
 ### Known deploy constraints
 
-- Render free plan: 512 MB RAM — SBERT can OOM on model load; starter (2 GB)
-  is the reliable tier. The model download happens at Docker build time.
+- The Render free plan (512 MB) is sufficient — the engine is scikit-learn TF-IDF.
 - `generated_reports` on free Render plans is ephemeral per deploy; object
   storage (`OBJECT_STORAGE_*`) is the durable answer.
-- Cold start after inactivity: first request loads the model (~10 s+).
 
 
 ---
 
-## Accuracy report (labelled dataset, 2026-11-20)
+## Accuracy report (labelled dataset, 2026-11-20, re-run 2026-11-28)
 
-**Correction on terminology:** "TF-IDF 46% / Transformer 68%" are MATCH SCORES for one
-resume-job pair (0.6 x similarity + 0.4 x skill coverage), not accuracy. Accuracy comes from
-the labelled evaluation below.
+**Terminology note:** match scores (e.g. "TF-IDF 43%") are MATCH SCORES for one
+resume-job pair (0.6 x similarity + 0.4 x skill coverage), not accuracy. Accuracy comes
+from the labelled evaluation below.
 
 **Dataset:** Resume-Job Fit Dataset (Hugging Face, public), stratified sample fetched via the
 datasets-server API, deduped against leakage (the dataset reuses resumes across pairs):
-248 evaluated rows (112 Good Fit / 92 Potential Fit / 44 No Fit), identical 173/75 stratified
-splits for every engine, thresholds calibrated on the train split only. Test split: 75 rows.
+248 evaluated rows (112 Good Fit / 92 Potential Fit / 44 No Fit), 173/75 stratified
+split, thresholds calibrated on the train split only. Test split: 75 rows.
 
-**Results (test split, 75 rows):**
+**Results (test split, 75 rows) — re-executed 2026-11-28 with the current code:**
 
 | Engine | Scoring variant | Accuracy | Precision (macro) | Recall (macro) | F1 (macro) |
 |---|---|---|---|---|---|
 | TF-IDF | similarity (baseline) | 41.3% | 0.465 | 0.416 | 0.358 |
 | TF-IDF | hybrid final score | **44.0%** | 0.384 | 0.377 | 0.366 |
-| MiniLM (all-MiniLM-L6-v2) | similarity (baseline) | **49.3%** | 0.502 | 0.503 | **0.469** |
-| MiniLM | hybrid final score | 45.3% | 0.417 | 0.419 | 0.413 |
-| mpnet (all-mpnet-base-v2) | similarity (baseline) | 45.3% | 0.437 | 0.458 | 0.414 |
-| mpnet | hybrid final score | 42.7% | 0.416 | 0.405 | 0.383 |
 
 **Findings:**
-1. SBERT beats TF-IDF on identical splits (+8.0 pts accuracy, +0.111 macro-F1) — the semantic
-   advantage claim is supported by real labelled evaluation.
-2. mpnet does NOT beat MiniLM here (45.3% vs 49.3%) — the honest result: the larger model is
-   not automatically better on this task; short resume documents + label noise favour the
-   lighter model. Model choice must be empirical, not assumption-based.
-3. The hybrid final score improves TF-IDF classification (+2.7 pts) but slightly hurts SBERT:
-   skill coverage adds orthogonal signal to the lexical engine, while SBERT already captures
-   it semantically.
-4. **The dominant ceiling is DATA QUALITY, not the model.** The dataset audit found 158 job
+1. The hybrid final score improves TF-IDF classification (+2.7 pts over the raw
+   similarity baseline): skill coverage adds signal to the lexical engine.
+2. **The dominant ceiling is DATA QUALITY, not the model.** The dataset audit found 158 job
    descriptions carrying CONFLICTING labels across rows, 54+ duplicate pairs, and label-block
-   ordering in the split. Chance level on this test set is 49% (majority class = 37/75), so the
-   best measured accuracy (49.3%) is AT CHANCE: with 3 ordinal human-judgement classes and
-   heavy label conflict, neither engine is yet a reliable CLASSIFIER on this dataset. They
-   remain solid MATCHING-score systems (their real purpose). Honest paths to better measured
+   ordering in the split. Chance level on this test set is 49.3% (majority class = 37/75), so the
+   measured accuracy (44.0%) is BELOW CHANCE: with 3 ordinal human-judgement classes and
+   heavy label conflict, the engine is not yet a reliable CLASSIFIER on this dataset. It remains
+   a solid MATCHING-score system (its real purpose). Honest paths to better measured
    accuracy: larger clean labelled samples, per-class label-consistency cleaning, and
-   (optionally) a properly trained supervised head on top of the embeddings.
+   (optionally) a properly trained supervised head on top of the TF-IDF features.
 
 **Honesty rules enforced:** thresholds calibrated on the train split only; no test label used
 for calibration; similarity and classification metrics reported as distinct things; no metric
-invented; at-chance results reported as at-chance.
+invented; below-chance results reported as below-chance.

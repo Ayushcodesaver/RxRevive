@@ -1,7 +1,7 @@
 """Experience and education alignment, suitability labels, shared narratives.
 
-Used by BOTH engines so that the two implementations differ only in how they
-compute the similarity component of the final score.
+Everything here is independent of how the similarity component of the final
+score is computed.
 """
 
 import re
@@ -90,7 +90,7 @@ def experience_alignment(resume_text: str, jd_text: str) -> dict:
 
 def build_narrative(matched: list[str], missing: list[str], cosine_pct: float,
                     skill_pct: float, shared_terms: list[str] | None = None) -> tuple[list[str], list[str]]:
-    """Strengths and recommendations shared by both engines."""
+    """Strengths and recommendations for the analysis result."""
     strengths: list[str] = []
     recommendations: list[str] = []
 

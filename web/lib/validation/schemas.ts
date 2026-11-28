@@ -7,7 +7,6 @@ export const analyzeSchema = z.object({
   job_description: z.string().trim().min(80, "The job description is too short; paste the full posting."),
   job_title: z.string().trim().max(200).optional().or(z.literal("")),
   company: z.string().trim().max(200).optional().or(z.literal("")),
-  model: z.enum(["traditional", "transformer", "compare"]),
 });
 export type AnalyzeInput = z.infer<typeof analyzeSchema>;
 

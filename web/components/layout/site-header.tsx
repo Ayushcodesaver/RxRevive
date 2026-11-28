@@ -19,16 +19,9 @@ const GROUPS = [
     items: [
       { href: "/features", label: "Features" },
       { href: "/how-it-works", label: "How It Works" },
+      { href: "/traditional-nlp", label: "Traditional NLP (TF-IDF)" },
       { href: "/architecture", label: "Architecture" },
       { href: "/dashboard", label: "Dashboard" },
-    ],
-  },
-  {
-    label: "Engines",
-    items: [
-      { href: "/traditional-nlp", label: "Traditional NLP (TF-IDF)" },
-      { href: "/transformer-nlp", label: "Transformer (Sentence-BERT)" },
-      { href: "/model-comparison", label: "Model Comparison" },
     ],
   },
   {

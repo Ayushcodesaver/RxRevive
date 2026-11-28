@@ -23,7 +23,7 @@ def generate_report(body: dict, identity: Identity = Depends(verify_identity)) -
     try:
         stored = generate_and_store(
             analysis_id,
-            body.get("model_key") or "compare",
+            body.get("model_key") or "traditional",
             body.get("job_title"),
             body.get("company"),
             body.get("resume_filename"),

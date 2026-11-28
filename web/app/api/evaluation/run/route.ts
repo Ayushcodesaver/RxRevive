@@ -21,7 +21,6 @@ export async function POST(request: NextRequest) {
     json: {
       dataset_content: body.dataset_content,
       column_map: body.column_map ?? null,
-      engines: body.engines ?? ["traditional"],
       split_ratio: body.split_ratio ?? 0.7,
       seed: body.seed ?? 42,
       class_order: body.class_order ?? null,

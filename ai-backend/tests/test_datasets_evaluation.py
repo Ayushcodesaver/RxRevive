@@ -83,7 +83,7 @@ def test_evaluation_tfidf_end_to_end():
         {"resume": row.split(",")[0], "job_description": row.split(",")[1], "label": row.split(",")[2]}
         for row in CSV.split("\n")[1:]
     ]
-    result = evaluate_dataset(records, "traditional", seed=42, split_ratio=0.7)
+    result = evaluate_dataset(records, seed=42, split_ratio=0.7)
     assert result["engine"] == "traditional"
     metrics = result["results"]["similarity"]["metrics"]
     assert metrics["evaluated_records"] >= 2

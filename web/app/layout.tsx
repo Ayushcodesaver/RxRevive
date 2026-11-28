@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s · RxRevive",
   },
   description:
-    "Upload a resume, paste a job description and get a match score from two NLP engines: TF-IDF and Sentence-BERT, run side by side.",
+    "Upload a resume, paste a job description and get an explained TF-IDF match score with matched and missing skills.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

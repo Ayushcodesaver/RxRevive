@@ -22,7 +22,7 @@ export interface Envelope<T> {
 
 export interface EngineResult {
   engine: string;
-  model_key: "traditional" | "transformer";
+  model_key: "traditional";
   match_percentage: number;
   suitability: { label: string };
   cosine_label: string;
@@ -44,10 +44,6 @@ export interface EngineResult {
 
 export interface AnalysisPayload {
   traditional?: EngineResult;
-  transformer?: EngineResult;
-  error_note?: string;
-  primary_model_key?: "traditional" | "transformer" | null;
-  difference_points?: number | null;
 }
 
 async function unwrap<T>(response: Response): Promise<Envelope<T>> {
@@ -63,10 +59,9 @@ async function unwrap<T>(response: Response): Promise<Envelope<T>> {
 
 /** Run an analysis through the server route (Clerk-authenticated server-side). */
 export async function runAnalysis(
-  engine: "traditional" | "transformer" | "compare",
   input: { resume_text: string; job_description: string; job_title?: string; company?: string },
 ): Promise<Envelope<AnalysisPayload>> {
-  const response = await fetch(`/api/analyze/${engine}`, {
+  const response = await fetch("/api/analyze/traditional", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -90,27 +85,12 @@ export async function sendContact(input: { name: string; email: string; subject?
   return unwrap<{ message: string }>(response);
 }
 
-export async function fetchModelStatus(): Promise<Envelope<{
-  service: string; version: string;
-  engines: { traditional: string; transformer: string };
-  transformer_message: string; model_name: string;
-  auth_mode: string; background_tasks: string;
-}>> {
-  // proxied through the Next API route: no cross-origin dependency on the AI host
-  const response = await fetch("/api/models/status", { cache: "no-store" });
-  return unwrap(response);
-}
-
 /** Score colour band used by score chips across the app. */
 export function scoreClass(score: number | null | undefined): "high" | "mid" | "low" | "" {
   if (score == null) return "";
   if (score >= 75) return "high";
   if (score >= 50) return "mid";
   return "low";
-}
-
-export function modelLabel(key: string): string {
-  return { traditional: "Traditional NLP", transformer: "Transformer NLP", compare: "Comparison" }[key] || key;
 }
 
 export interface AssistBullet {

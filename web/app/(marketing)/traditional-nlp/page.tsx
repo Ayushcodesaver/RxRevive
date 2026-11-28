@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, Check, ScanSearch, Target, X } from "lucide-react";
+import { Check, ScanSearch, Target, X } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Analyzer } from "@/components/analysis/analyzer";
 
@@ -45,11 +44,9 @@ export default function TraditionalNlpPage() {
               <h3 className="card-title"><X size={20} aria-hidden="true" /> Known limitation</h3>
               <p className="muted">
                 “Built deep learning models” gets no credit against “developed neural network solutions”.
-                Zero shared terms; the Transformer engine covers this gap.
+                Zero shared terms. The skill taxonomy and its synonym map narrow this gap for known
+                variants (“ml” → “machine learning”); other wording still has to match.
               </p>
-              <Link className="text-link" href="/transformer-nlp">
-                The Transformer engine <ArrowRight size={16} aria-hidden="true" />
-              </Link>
             </article>
           </div>
         </div>
@@ -60,7 +57,7 @@ export default function TraditionalNlpPage() {
             <h2>Run the TF-IDF engine</h2>
             <p>This panel uses the actual Python backend. Results are computed live, never hardcoded.</p>
           </div>
-          <Analyzer defaultModel="traditional" />
+          <Analyzer />
         </div>
       </section>
     </>

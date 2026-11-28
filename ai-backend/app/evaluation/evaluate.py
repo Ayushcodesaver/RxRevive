@@ -1,11 +1,11 @@
-"""Genuine labelled evaluation of both NLP approaches.
+"""Genuine labelled evaluation of the TF-IDF engine.
 
-Both engines receive the SAME records and the SAME split. Classification
+Every run receives the SAME records and the SAME split. Classification
 predictions come from thresholds calibrated on the training split only
 (test labels are never used for calibration). Two scoring variants are
-reported for each engine:
+reported:
 
-- "similarity": raw document similarity (the single lexical/semantic signal)
+- "similarity": raw document similarity (the single lexical signal)
 - "final": the product's own hybrid score 0.6 x similarity + 0.4 x skill
   coverage — the same number the results page shows
 
@@ -17,37 +17,24 @@ from collections import Counter
 
 from ..shared.analysis_helpers import suitability_label
 from ..shared.skill_taxonomy import identify_skills
-from ..traditional_nlp.tfidf_model import analyze_traditional
-from ..transformer_nlp.model_manager import ModelUnavailableError, get_model, model_status
 from .metrics import band_thresholds, compute_metrics, to_bands
 
 ORDINAL_CLASS_ORDER = ["No Fit", "Potential Fit", "Good Fit"]
 
 
-def _documents_score(resume_text: str, jd_text: str, resume_skills: set, jd_skills: set,
-                     engine: str) -> dict:
+def _documents_score(resume_text: str, jd_text: str, resume_skills: set, jd_skills: set) -> dict:
     """Per-record scores: raw similarity and the hybrid final score (0-100)."""
     settings = __import__("app.core.config", fromlist=["get_settings"]).get_settings()
-    if engine == "traditional":
-        from sklearn.feature_extraction.text import TfidfVectorizer
-        from sklearn.metrics.pairwise import cosine_similarity
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
 
-        from ..shared.preprocessing import clean_for_vectorizer
+    from ..shared.preprocessing import clean_for_vectorizer
 
-        cleaned = [clean_for_vectorizer(resume_text), clean_for_vectorizer(jd_text)]
-        vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), max_features=8000, sublinear_tf=True)
-        matrix = vectorizer.fit_transform(cleaned)
-        value = float(cosine_similarity(matrix[0], matrix[1])[0][0])
-        similarity = round(max(0.0, min(1.0, value)) * 100, 1)
-    elif engine == "transformer":
-        from ..transformer_nlp.sentence_bert import encode_documents
-
-        embeddings = encode_documents([resume_text, jd_text])
-        from ..transformer_nlp.semantic_similarity import aggregate_similarity
-
-        similarity = round(aggregate_similarity(embeddings[0], embeddings[1]) * 100, 1)
-    else:
-        raise ValueError(f"Unknown engine: {engine}")
+    cleaned = [clean_for_vectorizer(resume_text), clean_for_vectorizer(jd_text)]
+    vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), max_features=8000, sublinear_tf=True)
+    matrix = vectorizer.fit_transform(cleaned)
+    value = float(cosine_similarity(matrix[0], matrix[1])[0][0])
+    similarity = round(max(0.0, min(1.0, value)) * 100, 1)
 
     jd_list = sorted(jd_skills)
     matched = [s for s in jd_list if s in resume_skills]
@@ -82,23 +69,14 @@ def _predict_classes(scores_train: list[float], labels_train: list[str],
     return to_bands(scores_test, cuts, class_order), config
 
 
-def evaluate_dataset(records: list[dict], engine: str, seed: int, split_ratio: float,
+def evaluate_dataset(records: list[dict], seed: int, split_ratio: float,
                      class_order: list[str] | None = None) -> dict:
     """Run a full evaluation over cleaned records.
 
     records: [{'resume': str, 'job_description': str, 'label': str}, ...]
-    engine: 'traditional' | 'transformer'
     Returns metric sets for BOTH scoring variants (similarity-only and the
     hybrid final score), each calibrated on the train split only.
     """
-    if engine not in ("traditional", "transformer"):
-        raise ValueError("engine must be 'traditional' or 'transformer'")
-    if engine == "transformer":
-        status, message, _ = model_status()
-        if status == "unavailable":
-            raise ModelUnavailableError(message)
-        get_model()  # force load before timing anything
-
     if class_order is None:
         present = Counter(r["label"] for r in records)
         class_order = [c for c in ORDINAL_CLASS_ORDER if c in present] + \
@@ -139,7 +117,7 @@ def evaluate_dataset(records: list[dict], engine: str, seed: int, split_ratio: f
             resume_skills = identify_skills(record["resume"])["skills"]
             jd_skills = identify_skills(record["job_description"])["skills"]
             computed = _documents_score(record["resume"], record["job_description"],
-                                        resume_skills, jd_skills, engine)
+                                        resume_skills, jd_skills)
             scores["similarity"][split_name].append(computed["similarity"])
             scores["final"][split_name].append(computed["final"])
     elapsed = round(time.perf_counter() - started, 2)
@@ -158,8 +136,8 @@ def evaluate_dataset(records: list[dict], engine: str, seed: int, split_ratio: f
         }
 
     return {
-        "engine": engine,
-        "engine_name": "Traditional NLP (TF-IDF)" if engine == "traditional" else "Transformer NLP (Sentence-BERT)",
+        "engine": "traditional",
+        "engine_name": "Traditional NLP (TF-IDF)",
         "results": results,
         "split": {
             "records": len(records),
@@ -175,16 +153,4 @@ def evaluate_dataset(records: list[dict], engine: str, seed: int, split_ratio: f
             "Similarity and classification metrics are distinct: a matching score is not an accuracy.",
         ],
         "computation_seconds": elapsed,
-    }
-
-
-def compare_engines(records: list[dict], seed: int, split_ratio: float, class_order: list[str] | None = None) -> dict:
-    """Evaluate both engines over the identical split; returns both metric sets."""
-    return {
-        "traditional": evaluate_dataset(records, "traditional", seed, split_ratio, class_order),
-        "transformer": evaluate_dataset(records, "transformer", seed, split_ratio, class_order),
-        "fairness": [
-            "Both engines received the identical record split, the identical labels and the same calibration budget.",
-            "Predictive differences therefore come from the engines, not from the evaluation procedure.",
-        ],
     }

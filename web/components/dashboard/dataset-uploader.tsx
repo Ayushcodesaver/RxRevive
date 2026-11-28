@@ -40,7 +40,6 @@ export function DatasetUploader() {
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
   const [busy, setBusy] = useState<"validating" | "evaluating" | null>(null);
   const [status, setStatus] = useState<{ text: string; kind: "" | "error" | "ok" }>({ text: "", kind: "" });
-  const [engines, setEngines] = useState<"traditional" | "both">("traditional");
 
   const signedIn = config.clerkConfigured; // deepened client-side by useUser in providers
   const persistenceReady = signedIn && config.convexConfigured;
@@ -79,14 +78,13 @@ export function DatasetUploader() {
   async function runEvaluation() {
     if (!datasetContent || !validation) return;
     setBusy("evaluating");
-    setStatus({ text: "Running the evaluation in Python (real inference; may take a while)…", kind: "" });
+    setStatus({ text: "Running the evaluation in Python…", kind: "" });
     try {
       const response = await fetch("/api/evaluation/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           dataset_content: datasetContent,
-          engines: engines === "both" ? ["traditional", "transformer"] : ["traditional"],
         }),
       });
       const body = await response.json();
@@ -111,12 +109,6 @@ export function DatasetUploader() {
           <button className="btn quiet" type="button" onClick={runEvaluation} disabled={!validation || busy !== null}>
             {busy === "evaluating" ? "Evaluating…" : "Run evaluation"}
           </button>
-          {validation ? (
-            <label className="field-label" style={{ margin: 0 }}>
-              <input type="checkbox" checked={engines === "both"} onChange={(e) => setEngines(e.target.checked ? "both" : "traditional")} style={{ width: "auto", minHeight: 0 }} />
-              <span style={{ fontWeight: 600 }}>Include the Transformer engine (slower: real inference)</span>
-            </label>
-          ) : null}
         </div>
         <p className="form-status" role="status" aria-live="polite">{status.text}</p>
         <p className="form-status">{persistenceReady ? "Signed in: datasets and evaluations persist to Convex." : "Not persisting: sign in with Clerk and configure Convex to keep datasets and evaluations."}</p>

@@ -1,4 +1,4 @@
-"""TF-IDF engine tests: real vectorization, identical inputs, explainability."""
+"""TF-IDF engine tests: real vectorization, sound scoring, explainability."""
 
 from app.shared.skill_taxonomy import identify_skills
 from app.traditional_nlp.tfidf_model import analyze_traditional

@@ -1,14 +1,13 @@
-"""Evaluation endpoints: run a labelled evaluation over one or both engines."""
+"""Evaluation endpoint: run a labelled evaluation over the TF-IDF engine."""
 
 import time
 
 from fastapi import APIRouter, HTTPException
 
 from ..core.logging import get_logger
-from ..transformer_nlp.model_manager import ModelUnavailableError
 from ..evaluation.dataset_cleaner import clean
 from ..evaluation.dataset_loader import DatasetError, load_csv
-from ..evaluation.evaluate import compare_engines, evaluate_dataset
+from ..evaluation.evaluate import evaluate_dataset
 from ..schemas.common import Envelope
 from ..tasks.celery_app import BROKER_AVAILABLE
 
@@ -21,15 +20,12 @@ def run_evaluation(body: dict) -> Envelope:
     started = time.perf_counter()
     content = body.get("dataset_content") or ""
     column_map = body.get("column_map")
-    engines = body.get("engines") or ["traditional", "transformer"]
     split_ratio = body.get("split_ratio", 0.7)
     seed = body.get("seed", 42)
     class_order = body.get("class_order")
 
     if not content.strip():
         raise HTTPException(status_code=422, detail="The dataset content is empty.")
-    if not isinstance(engines, list) or not engines or not set(engines) <= {"traditional", "transformer"}:
-        raise HTTPException(status_code=422, detail="engines must be a list drawn from ['traditional', 'transformer'].")
 
     try:
         bundle = load_csv(content.encode("utf-8"), column_map)
@@ -43,15 +39,10 @@ def run_evaluation(body: dict) -> Envelope:
         )
 
     try:
-        if len(engines) == 2:
-            result = compare_engines(cleaned["records"], seed, split_ratio, class_order)
-        else:
-            # consistent per-engine shape regardless of engine count
-            result = {engines[0]: evaluate_dataset(cleaned["records"], engines[0], seed, split_ratio, class_order)}
+        # keyed by engine so the result shape stays uniform
+        result = {"traditional": evaluate_dataset(cleaned["records"], seed, split_ratio, class_order)}
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except ModelUnavailableError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:  # unexpected failure: log with diagnostics
         logger.exception("evaluation failed")
         raise HTTPException(status_code=503, detail=str(exc)) from exc

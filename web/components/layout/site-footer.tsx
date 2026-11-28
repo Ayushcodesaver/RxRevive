@@ -13,11 +13,9 @@ const COLUMNS = [
     ],
   },
   {
-    title: "Engines",
+    title: "Engine",
     links: [
       { href: "/traditional-nlp", label: "Traditional NLP" },
-      { href: "/transformer-nlp", label: "Transformer NLP" },
-      { href: "/model-comparison", label: "Comparison" },
       { href: "/architecture", label: "Architecture" },
     ],
   },
@@ -43,7 +41,7 @@ export function SiteFooter() {
               <span className="brand-text">RxRevive<span className="brand-sub">Match</span></span>
             </Link>
             <p className="footer-tagline">
-              Two NLP engines, one problem, honestly compared. An academic project by Team RxRevive.
+              One resume, one job description, an honestly explained match. An academic project by Team RxRevive.
             </p>
           </div>
           {COLUMNS.map((column) => (

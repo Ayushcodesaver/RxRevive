@@ -10,7 +10,7 @@ export default function ResumeAnalysisPage() {
     <>
       <PageHeader
         title="Resume Analysis"
-        subtitle="Upload a resume, paste the job description, pick an engine. Every score is computed live by the real NLP code."
+        subtitle="Upload a resume, paste the job description. Every score is computed live by the real NLP code."
       />
       <section className="section">
         <div className="container">
@@ -26,8 +26,8 @@ export default function ResumeAnalysisPage() {
             <article className="note-card">
               <Clock aria-hidden="true" />
               <div>
-                <h3>First Transformer run</h3>
-                <p>The Sentence-BERT model loads on first use, about 90 MB once, then cached and offline.</p>
+                <h3>No model to download</h3>
+                <p>The engine is TF-IDF from scikit-learn. The same inputs always give the same score, and a run takes milliseconds.</p>
               </div>
             </article>
             <article className="note-card">

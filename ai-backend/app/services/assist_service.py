@@ -53,7 +53,7 @@ targeting the job description. Work ONLY from facts present in the resume:
   explicit placeholder like [ADD: employer or project name].
 - Keep the candidate's own wording and domain; do not change their field.
 
-Analysis context (from a real NLP comparison run):
+Analysis context (from a real NLP analysis run):
 - Overall match score: {match_score}%  (document similarity {similarity_pct}%, skill coverage {skill_pct}%)
 - Skills already in the resume: {", ".join(matched[:20]) or "(none matched)"}
 - Skills the job wants that are missing: {", ".join(missing[:15]) or "(none)"}

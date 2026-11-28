@@ -1,6 +1,6 @@
 "use client";
 
-/** The analyzer: model picker, dropzone, resume + JD inputs, live results.
+/** The analyzer: dropzone, resume + JD inputs, live results.
  * All computation happens in the Python service via the Next API routes;
  * nothing here is mocked and every state (loading, error, empty) is honest.
  */
@@ -9,28 +9,23 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Brain,
   Check,
   Clock,
   FileText,
-  Download,
   Gauge,
   Lock,
-  Scale,
-  ScanSearch,
   Settings,
   Sparkles,
   Upload,
   X,
 } from "lucide-react";
 import { analyzeSchema, type AnalyzeInput } from "@/lib/validation/schemas";
-import { extractResume, runAnalysis, scoreClass, type AnalysisPayload, type EngineResult } from "@/lib/api/client";
+import { extractResume, runAnalysis, scoreClass, type AnalysisPayload } from "@/lib/api/client";
 import { ScoreRing } from "./score-ring";
 import { MatchList } from "./match-list";
 import { AiSuggestions } from "./ai-suggestions";
 
-export function Analyzer({ defaultModel }: { defaultModel?: "traditional" | "transformer" | "compare" }) {
-  const [model, setModel] = useState<AnalyzeInput["model"]>(defaultModel ?? "traditional");
+export function Analyzer() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -47,7 +42,7 @@ export function Analyzer({ defaultModel }: { defaultModel?: "traditional" | "tra
     watch,
   } = useForm<AnalyzeInput>({
     resolver: zodResolver(analyzeSchema),
-    defaultValues: { resume_text: "", job_description: "", job_title: "", company: "", model: model },
+    defaultValues: { resume_text: "", job_description: "", job_title: "", company: "" },
   });
 
   const resumeText = watch("resume_text");
@@ -75,7 +70,7 @@ export function Analyzer({ defaultModel }: { defaultModel?: "traditional" | "tra
     setStatus({ text: "Running the analysis in the Python service…", kind: "" });
     setResult(null);
     try {
-      const response = await runAnalysis(model, {
+      const response = await runAnalysis({
         resume_text: input.resume_text,
         job_description: input.job_description,
         job_title: input.job_title || undefined,
@@ -99,33 +94,7 @@ export function Analyzer({ defaultModel }: { defaultModel?: "traditional" | "tra
   return (
     <div style={{ display: "grid", gap: "var(--space-xl)" }}>
       <div className="well analyzer-card">
-        {!defaultModel ? (
-          <div className="model-select" role="radiogroup" aria-label="NLP model selection">
-            {[
-              { value: "traditional" as const, icon: ScanSearch, label: "Traditional NLP", sub: "TF-IDF + cosine similarity" },
-              { value: "transformer" as const, icon: Brain, label: "Transformer NLP", sub: "Sentence-BERT embeddings" },
-              { value: "compare" as const, icon: Scale, label: "Compare Both", sub: "side-by-side results" },
-            ].map((option) => (
-              <label className="model-option" key={option.value}>
-                <input
-                  type="radio"
-                  {...register("model")}
-                  value={option.value}
-                  checked={model === option.value}
-                  onChange={() => setModel(option.value)}
-                />
-                <span className="model-option-body">
-                  <option.icon size={20} aria-hidden="true" />
-                  <strong>{option.label}</strong>
-                  <em>{option.sub}</em>
-                </span>
-              </label>
-            ))}
-          </div>
-        ) : null}
-
         <form onSubmit={handleSubmit(onSubmit)} style={{ display: "grid", gap: "var(--space-xl)" }}>
-          <input type="hidden" {...register("model")} />
           <div className="analyzer-grid">
             <div className="analyzer-col">
               <label className="field-label" htmlFor="resume-file-input">
@@ -213,37 +182,22 @@ export function Analyzer({ defaultModel }: { defaultModel?: "traditional" | "tra
 }
 
 export function AnalysisResults({ payload, resumeText, jobDescription }: { payload: AnalysisPayload; resumeText: string; jobDescription: string }) {
-  const primary = payload.transformer || payload.traditional;
+  const primary = payload.traditional;
   if (!primary) return null;
 
   return (
     <div style={{ display: "grid", gap: "var(--space-lg)" }}>
-      {payload.traditional && payload.transformer ? (
-        <div className="score-duo">
-          <ScorePanel label="Traditional NLP (TF-IDF)" result={payload.traditional} />
-          <ScorePanel label="Transformer NLP (SBERT)" result={payload.transformer} />
-          <div className="well diff-panel">
-            <h3>Difference</h3>
-            <p className="diff-value">
-              {payload.transformer.match_percentage - payload.traditional.match_percentage >= 0 ? "+" : ""}
-              {payload.transformer.match_percentage - payload.traditional.match_percentage} pts
-            </p>
-            <p className="muted small">Transformer minus Traditional on identical inputs. The scores are not calibrated probabilities.</p>
-          </div>
+      <div className="well single-score" style={{ display: "flex", alignItems: "center", gap: "var(--space-2xl)" }}>
+        <ScoreRing value={primary.match_percentage} label="Overall match" />
+        <div>
+          <span className={`score-chip ${scoreClass(primary.match_percentage)}`}>{primary.suitability.label}</span>
+          <dl className="breakdown">
+            <div className="breakdown-row"><dt>{primary.cosine_label}</dt><dd>{primary.cosine_percentage}%</dd></div>
+            <div className="breakdown-row"><dt>Skill coverage</dt><dd>{primary.skill_percentage}%</dd></div>
+            <div className="breakdown-row"><dt>Processing time</dt><dd>{primary.processing_time}s</dd></div>
+          </dl>
         </div>
-      ) : (
-        <div className="well single-score" style={{ display: "flex", alignItems: "center", gap: "var(--space-2xl)" }}>
-          <ScoreRing value={primary.match_percentage} label="Overall match" />
-          <div>
-            <span className={`score-chip ${scoreClass(primary.match_percentage)}`}>{primary.suitability.label}</span>
-            <dl className="breakdown">
-              <div className="breakdown-row"><dt>{primary.cosine_label}</dt><dd>{primary.cosine_percentage}%</dd></div>
-              <div className="breakdown-row"><dt>Skill coverage</dt><dd>{primary.skill_percentage}%</dd></div>
-              <div className="breakdown-row"><dt>Processing time</dt><dd>{primary.processing_time}s</dd></div>
-            </dl>
-          </div>
-        </div>
-      )}
+      </div>
 
       <div className="well shared-match">
         <h3 className="card-title"><Check size={20} aria-hidden="true" /> The match list</h3>
@@ -282,24 +236,6 @@ export function AnalysisResults({ payload, resumeText, jobDescription }: { paylo
         <h2 className="card-title"><Lock size={20} aria-hidden="true" /> Important disclaimer</h2>
         <p>{primary.disclaimer}</p>
       </div>
-    </div>
-  );
-}
-
-function ScorePanel({ label, result }: { label: string; result: EngineResult }) {
-  return (
-    <div className="well score-panel">
-      <h3>{label}</h3>
-      <ScoreRing value={result.match_percentage} label={result.suitability.label} size={150} />
-      <dl className="breakdown" style={{ width: "100%" }}>
-        <div className="breakdown-row"><dt>{result.cosine_label}</dt><dd>{result.cosine_percentage}%</dd></div>
-        <div className="breakdown-row"><dt>Skill coverage</dt><dd>{result.skill_percentage}%</dd></div>
-        <div className="breakdown-row"><dt>Processing time</dt><dd>{result.processing_time}s</dd></div>
-      </dl>
-      <a className="btn quiet small" href="#match-list-anchor" onClick={(e) => { e.preventDefault(); document.getElementById("match-list-anchor")?.scrollIntoView({ behavior: "smooth" }); }}>
-        <Download size={16} aria-hidden="true" /> Skill analysis
-      </a>
-      <span id="match-list-anchor" className="visually-hidden">Match list</span>
     </div>
   );
 }

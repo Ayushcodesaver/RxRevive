@@ -3,21 +3,14 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import { callPython, pythonError } from "@/lib/api/server";
 import { config } from "@/lib/config";
 
-const ENGINES = new Set(["traditional", "transformer", "compare"]);
-
-/** POST /api/analyze/[engine]
+/** POST /api/analyze/traditional
  *
  * Clerk authenticates the caller (when configured); the pending analysis is
  * recorded in Convex when configured; the AI computation always happens in
  * Python; the result is stored and returned. Every unavailable integration is
  * reported in the response metadata instead of being papered over.
  */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ engine: string }> }) {
-  const { engine } = await params;
-  if (!ENGINES.has(engine)) {
-    return NextResponse.json({ success: false, error: "Unknown engine." }, { status: 404 });
-  }
-
+export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (!body?.resume_text || !body?.job_description) {
     return NextResponse.json(
@@ -36,7 +29,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   const started = Date.now();
-  const result = await callPython<Record<string, unknown>>(`/analyze/${engine}`, {
+  const result = await callPython<Record<string, unknown>>("/analyze/traditional", {
     json: {
       resume_text: body.resume_text,
       job_description: body.job_description,
@@ -64,7 +57,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       const { persistAnalysis } = await import("@/lib/convex/persist");
       persisted = await persistAnalysis({
         userId,
-        engine: engine as "traditional" | "transformer" | "compare",
         input: {
           resume_text: body.resume_text,
           job_description: body.job_description,
@@ -92,8 +84,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 }
 
 function isProtectedEngine() {
-  // Guests may analyse too (matching the Flask app's behaviour); sign-in is
-  // only enforced for pages that read persisted history.
+  // Guests may analyse too; sign-in is only enforced for pages that read
+  // persisted history.
   return false;
 }
 

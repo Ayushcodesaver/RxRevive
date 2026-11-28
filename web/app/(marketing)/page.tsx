@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { EngineSwitcher } from "@/components/analysis/engine-switcher";
 import { MatchList } from "@/components/analysis/match-list";
 
-/** Home: Poster hero, the analyzer showcase, the engine switcher, the match
+/** Home: Poster hero, the analyzer showcase, the score explained, the match
  * list, what it works with, and the ink band close (Split Studio shape). */
 
 export default function HomePage() {
@@ -23,14 +22,14 @@ export default function HomePage() {
         <div className="container hero-content">
           <div className="hero-grid">
             <div className="hero-copy">
-              <h1>One resume, read two ways.</h1>
-              <p className="hero-lead">Two NLP engines score it against the same job description.</p>
+              <h1>One resume, one posting, one honest score.</h1>
+              <p className="hero-lead">TF-IDF matching that shows the weight behind every number.</p>
               <div className="hero-actions-row">
                 <Link className="btn paper" href="/resume-analysis">Analyze My Resume</Link>
-                <Link className="btn quiet" href="/model-comparison">Compare the models</Link>
+                <Link className="btn quiet" href="/how-it-works">See how it works</Link>
               </div>
             </div>
-            <aside className="hero-card" aria-label="Sample skill match from a stored comparison run">
+            <aside className="hero-card" aria-label="Sample skill match from a stored run">
               <div className="hero-card-head">
                 <strong>The match list</strong>
                 <span>from a stored run</span>
@@ -43,10 +42,10 @@ export default function HomePage() {
                   { skill: "Python", present: true },
                   { skill: "TensorFlow", present: true },
                   { skill: "PyTorch", present: false },
-                  { skill: "Kubernetes", present: false },
+                  { skill: "Teamwork", present: false },
                 ]}
               />
-              <p className="hero-card-foot">From one stored run: TF-IDF 42%, Sentence-BERT 75%, 15 skills in, 6 out.</p>
+              <p className="hero-card-foot">From one stored run: a 43% match, 10 skills in, 4 out.</p>
             </aside>
           </div>
         </div>
@@ -58,91 +57,96 @@ export default function HomePage() {
           <div className="section-head">
             <h2>The analyzer</h2>
             <p>
-              Upload a resume, paste the posting, pick an engine. The panel below is the running app,
+              Upload a resume, paste the posting, get the score. The panel below is the running app,
               and the full wiring is on the <Link className="inline-link" href="/architecture">architecture page</Link>.
             </p>
           </div>
           <figure className="showcase-frame" style={{ margin: 0 }}>
             <Image
               src="/images/screens/panel-analyzer.png"
-              alt="The analyzer panel: model picker, resume drop zone and job description fields"
-              width={2624} height={1544} loading="lazy"
+              alt="The analyzer panel: resume drop zone and job description fields"
+              width={2624} height={1224} loading="lazy"
             />
           </figure>
           <div className="showcase-pair">
             <figure style={{ margin: 0 }}>
-              <div className="showcase-frame" style={{ aspectRatio: "1312 / 377", overflow: "hidden" }}>
+              <div className="showcase-frame" style={{ aspectRatio: "2624 / 706", overflow: "hidden" }}>
                 <Image
-                  src="/images/screens/panel-dashcharts.png"
-                  alt="The dashboard charts: engine usage, performance over time, score distribution"
-                  width={2624} height={754} loading="lazy"
+                  src="/images/screens/panel-traditional.png"
+                  alt="The score breakdown: lexical similarity, skill coverage, processing time"
+                  width={2624} height={706} loading="lazy"
                   style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }}
                 />
               </div>
-              <figcaption className="caption">Every figure on the dashboard comes from your own stored analyses.</figcaption>
+              <figcaption className="caption">The score breakdown: every component, every weight, in the open.</figcaption>
             </figure>
             <figure style={{ margin: 0 }}>
-              <div className="showcase-frame" style={{ aspectRatio: "1440 / 384", overflow: "hidden" }}>
+              <div className="showcase-frame" style={{ aspectRatio: "2624 / 1607", overflow: "hidden" }}>
                 <Image
-                  src="/images/screens/panel-reports.png"
-                  alt="The reports page: filter bar and the stored analysis table"
-                  width={2880} height={768} loading="lazy"
+                  src="/images/screens/panel-matchlist.png"
+                  alt="The stored match list: matched skills by category and the missing ones"
+                  width={2624} height={1607} loading="lazy"
                   style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }}
                 />
               </div>
-              <figcaption className="caption">The report history: searchable, filterable, downloadable.</figcaption>
+              <figcaption className="caption">The match list: what is in, what is out, category by category.</figcaption>
             </figure>
           </div>
         </div>
       </section>
 
-      {/* ============ THE SAME RESUME, SCORED TWICE · Switcher ============ */}
+      {/* ============ THE SCORE, EXPLAINED ============ */}
       <section className="section section-alt">
         <div className="container">
           <div className="section-head">
-            <h2>The same resume, scored twice</h2>
-            <p>From a real comparison run stored in this app: identical inputs, identical weights, two engines.</p>
+            <h2>The score, explained</h2>
+            <p>From a real stored run of the sample resume: nothing hidden, nothing invented.</p>
           </div>
-          <EngineSwitcher
-            states={[
-              {
-                id: "trad", tab: "TF-IDF", figure: "42%", badge: "Partial Fit", badgeIn: false,
-                facts: [["Document similarity", "22.9%"], ["Skill coverage", "71.4%"], ["Processing time", "0.8 seconds"]],
-                copy: "TF-IDF matches words, not meaning. The resume says “built NLP models”; the posting asks for “develops natural language processing systems”, and the vectors barely overlap.",
-                link: { href: "/traditional-nlp", label: "Open the TF-IDF engine" },
-                image: { src: "/images/screens/panel-traditional.png", width: 2624, height: 706, alt: "The traditional engine panel: a 42 percent score and its breakdown" },
-              },
-              {
-                id: "sbert", tab: "Sentence-BERT", figure: "75%", badge: "Strong Fit", badgeIn: true,
-                facts: [["Document similarity", "77.5%"], ["Skill coverage", "71.4%"], ["Processing time", "37.2 seconds"]],
-                copy: "Sentence-BERT encodes meaning, so the paraphrase reads as the same requirement. Same resume, same posting, same 60/40 weights, a very different verdict.",
-                link: { href: "/transformer-nlp", label: "Open the Transformer engine" },
-                image: { src: "/images/screens/panel-transformer.png", width: 2624, height: 706, alt: "The transformer engine panel: a 75 percent score and its breakdown" },
-              },
-            ]}
-          />
+          <div className="split-row">
+            <div className="split-copy">
+              <span className="engine-figure">43%</span>
+              <p><span className="tag-out">Partial Fit</span></p>
+              <p>
+                TF-IDF matches words, not meaning. This resume says “built NLP models”; the posting asks
+                for “natural language processing” — the taxonomy catches that one, and every other term
+                it missed shows up in the match list below.
+              </p>
+              <Link className="inline-link" href="/traditional-nlp">How the TF-IDF engine works</Link>
+            </div>
+            <div className="well" style={{ padding: "var(--space-xl)" }}>
+              <dl className="breakdown">
+                <div className="breakdown-row"><dt>Lexical similarity (TF-IDF cosine)</dt><dd>23.5%</dd></div>
+                <div className="breakdown-row"><dt>Skill coverage</dt><dd>71.4%</dd></div>
+                <div className="breakdown-row"><dt>Final score = 0.6 × 23.5 + 0.4 × 71.4</dt><dd>43%</dd></div>
+                <div className="breakdown-row"><dt>Processing time</dt><dd>0.006s</dd></div>
+              </dl>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ============ WHAT THE ENGINES FOUND · the match list ============ */}
+      {/* ============ WHAT THE ENGINE FOUND · the match list ============ */}
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <h2>What the engines found</h2>
-            <p>From the stored run: fifteen skills in, six out.</p>
+            <h2>What the engine found</h2>
+            <p>From the stored run: ten skills in, four out.</p>
           </div>
           <MatchList
             items={[
-              { skill: "Docker", present: true },
+              { skill: "Natural language processing", present: true },
+              { skill: "Machine learning", present: true },
+              { skill: "scikit-learn", present: true },
               { skill: "pandas", present: true },
-              { skill: "Power BI", present: true },
-              { skill: "Healthcare", present: true },
-              { skill: "Spark", present: false },
-              { skill: "Tableau", present: false },
-              { skill: "Clinical trials", present: false },
+              { skill: "Docker", present: true },
+              { skill: "AWS", present: true },
+              { skill: "PyTorch", present: false },
+              { skill: "Classification", present: false },
+              { skill: "Communication", present: false },
+              { skill: "Teamwork", present: false },
             ]}
           />
-          <p className="caption">A taxonomy of 150+ skills serves both engines, so coverage always agrees.</p>
+          <p className="caption">A taxonomy of 151 skills across 8 categories drives coverage, matched on word boundaries.</p>
         </div>
       </section>
 
@@ -155,9 +159,9 @@ export default function HomePage() {
           </div>
           <ul className="needs-list">
             <li><strong>Formats</strong><span>PDF, DOCX or TXT, parsed in memory, never written to disk.</span></li>
-            <li><strong>Engines</strong><span>TF-IDF vectors or Sentence-BERT embeddings. Compare mode runs both.</span></li>
-            <li><strong>Skills</strong><span>150+ skills in 8 categories, matched on word boundaries.</span></li>
-            <li><strong>Score</strong><span>0.6 × similarity + 0.4 × skill coverage, identical in both engines.</span></li>
+            <li><strong>Engine</strong><span>TF-IDF vectors and cosine similarity, deterministic and explainable.</span></li>
+            <li><strong>Skills</strong><span>151 skills in 8 categories, matched on word boundaries.</span></li>
+            <li><strong>Score</strong><span>0.6 × similarity + 0.4 × skill coverage, the same formula every run.</span></li>
             <li><strong>Report</strong><span>A ReportLab PDF, kept in your history.</span></li>
             <li><strong>Account</strong><span>Optional: guests work in their session, an account keeps history.</span></li>
           </ul>
@@ -175,10 +179,10 @@ export default function HomePage() {
                 <Link className="btn" href="/reports">Open the report history</Link>
               </div>
             </div>
-            <figure className="showcase-frame" style={{ margin: 0, aspectRatio: "1312 / 916", overflow: "hidden", position: "relative" }}>
+            <figure className="showcase-frame" style={{ margin: 0, aspectRatio: "2624 / 1607", overflow: "hidden", position: "relative" }}>
               <Image
                 src="/images/screens/panel-matchlist.png"
-                alt="The stored match list: fifteen matched skills and the missing six"
+                alt="The stored match list: matched skills by category and the missing ones"
                 fill loading="lazy"
                 style={{ objectFit: "cover", objectPosition: "top" }}
               />
@@ -191,21 +195,18 @@ export default function HomePage() {
       <section className="band-close">
         <div className="container">
           <div>
-            <h2>Run your own comparison.</h2>
-            <p>Two scores you can argue with.</p>
+            <h2>Run your own analysis.</h2>
+            <p>A score you can argue with.</p>
             <div className="hero-actions">
               <Link className="btn paper" href="/resume-analysis">Analyze My Resume</Link>
               <Link className="btn quiet" href="/how-it-works">Read the ten-step pipeline</Link>
             </div>
           </div>
-          <figure className="showcase-frame" style={{ margin: 0, aspectRatio: "1312 / 533", overflow: "hidden", position: "relative" }}>
-            <Image
-              src="/images/screens/panel-scoreduo.png"
-              alt="Both engine score panels with the 33 point difference"
-              fill loading="lazy"
-              style={{ objectFit: "cover", objectPosition: "top" }}
-            />
-          </figure>
+          <dl className="engine-facts">
+            <div><dt>Input</dt><dd>One resume, one job description</dd></div>
+            <div><dt>Path</dt><dd>One pipeline, every weight shown</dd></div>
+            <div><dt>Output</dt><dd>One score, a match list, a PDF</dd></div>
+          </dl>
         </div>
       </section>
     </>

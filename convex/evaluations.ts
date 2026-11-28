@@ -13,11 +13,11 @@ export const create = mutation({
     engineName: v.string(),
   },
   handler: async (ctx, args) => {
-    // results now nest per-engine: { traditional: { results: { similarity: { metrics }, final: { metrics } } } }
+    // results nest per scoring variant: { traditional: { results: { similarity: { metrics }, final: { metrics } } } }
     const results = args.results as Record<string, {
       results?: Record<string, { metrics?: Record<string, number | null> }>;
     }>;
-    const single = results.traditional ?? results.transformer;
+    const single = results.traditional;
     const metrics = single?.results?.similarity?.metrics ?? single?.results?.final?.metrics ?? {};
     return ctx.db.insert("evaluations", {
       clerkUserId: args.clerkUserId,

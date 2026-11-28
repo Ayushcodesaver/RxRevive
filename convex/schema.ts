@@ -44,11 +44,10 @@ export default defineSchema({
 
   analyses: defineTable({
     clerkUserId: v.string(),
-    engine: v.union(v.literal("traditional"), v.literal("transformer"), v.literal("compare")),
+    engine: v.literal("traditional"),
     jobTitle: v.optional(v.string()),
     company: v.optional(v.string()),
     traditionalScore: v.optional(v.number()),
-    transformerScore: v.optional(v.number()),
     similarity: v.number(),
     skillCoverage: v.number(),
     matchedSkills: v.array(v.string()),

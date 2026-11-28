@@ -1,6 +1,6 @@
 """Pydantic schemas: shared envelope, analysis requests/responses."""
 
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -57,14 +57,5 @@ class EngineResult(BaseModel):
     disclaimer: str
 
 
-class CompareResponse(BaseModel):
+class AnalysisResponse(BaseModel):
     traditional: EngineResult | None = None
-    transformer: EngineResult | None = None
-    difference_points: int | None = None
-    error_note: str | None = None
-
-
-class ModelStatus(BaseModel):
-    status: Literal["ready", "unavailable", "not-loaded"]
-    message: str
-    model_name: str

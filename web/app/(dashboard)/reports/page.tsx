@@ -3,7 +3,6 @@ import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { dashboardGate } from "@/components/dashboard/gate";
 import { listAnalyses } from "@/lib/convex/server-data";
-import { modelLabel } from "@/lib/api/client";
 import { ReportsTable } from "@/components/dashboard/reports-table";
 
 export const metadata: Metadata = { title: "Reports" };
@@ -36,6 +35,3 @@ export default async function ReportsPage() {
     </>
   );
 }
-
-// keep modelLabel referenced for the client table
-void modelLabel;

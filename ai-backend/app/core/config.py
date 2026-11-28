@@ -16,10 +16,7 @@ class Settings(BaseSettings):
     app_version: str = "2.0.0"
     debug: bool = False
 
-    # --- NLP engines -------------------------------------------------------
-    sbert_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
-    sbert_device: str = "auto"  # auto | cpu | cuda
-    sbert_max_chars: int = 6000  # per document fed to the encoder
+    # --- NLP engine --------------------------------------------------------
     score_weight_similarity: float = 0.6
     score_weight_skills: float = 0.4
 

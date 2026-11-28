@@ -1,7 +1,7 @@
-"""Curated skill taxonomy: 150+ skills across 10 categories.
+"""Curated skill taxonomy: 150+ skills across 8 categories.
 
-Both NLP engines use this exact taxonomy so skill lists stay directly
-comparable. Word-boundary matching preserves technical terms (C++, C#, .NET).
+The TF-IDF engine uses this exact taxonomy for skill coverage. Word-boundary
+matching preserves technical terms (C++, C#, .NET).
 """
 
 import re

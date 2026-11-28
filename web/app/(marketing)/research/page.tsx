@@ -17,7 +17,7 @@ export default function ResearchPage() {
     <>
       <PageHeader
         title="Dataset & Research"
-        subtitle="Candidate datasets for supervised evaluation of both engines. Source links are added only after verification; none are invented here."
+        subtitle="Candidate datasets for supervised evaluation of the engine. Source links are added only after verification; none are invented here."
       />
       <section className="section">
         <div className="container">
@@ -57,7 +57,7 @@ export default function ResearchPage() {
         <div className="container">
           <div className="section-head">
             <h2>Preprocessing pipeline</h2>
-            <p>Applied identically to both engines so any performance difference comes from the model, not the data handling.</p>
+            <p>Applied the same way to resumes and job descriptions, so scores depend on the text, not on the handling.</p>
           </div>
           <ol className="arch-steps" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
             <li><strong>Normalisation</strong><span>Unicode punctuation folded, lowercased.</span></li>
@@ -66,8 +66,8 @@ export default function ResearchPage() {
             <li><strong>Stop words</strong><span>Built-in list, no downloads.</span></li>
             <li><strong>Cleaning</strong><span>Whitespace collapsed, length guarded.</span></li>
             <li><strong>Skills</strong><span>Word-boundary match over the taxonomy.</span></li>
-            <li><strong>Features</strong><span>TF-IDF vectors or SBERT embeddings.</span></li>
-            <li><strong>Splits</strong><span>One labelled split, shared by both.</span></li>
+            <li><strong>Features</strong><span>TF-IDF vectors, unigrams and bigrams.</span></li>
+            <li><strong>Splits</strong><span>One labelled train/test split.</span></li>
           </ol>
         </div>
       </section>
