@@ -13,6 +13,14 @@ One NLP engine scores a resume against a job description:
 The engine shares one skill taxonomy (151 skills, 8 categories) and one weighting
 (60% similarity + 40% skill coverage), so every score is reproducible and traceable.
 
+## Team
+
+| Name | Roll Number |
+|---|---|
+| Aayush Sharma | 2401730128 |
+| Bhragender Kumar Singh | 2401730131 |
+| Gaurav | 2401730146 |
+
 ---
 
 ## Monorepo quick start
